@@ -1,27 +1,55 @@
 <!doctype html><html lang="uz"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Usta Top</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
-body{margin:0;padding:16px;font:16px system-ui,sans-serif;background:#EEF2F5;color:#14324A}
-label{display:block;font-weight:700;margin:12px 0 4px}
-select,input,button{box-sizing:border-box;width:100%;min-height:48px;border-radius:12px;border:1px solid #9AAAB8;padding:0 14px;font:inherit;background:#fff;color:#14324A}
-button{margin-top:14px;border:0;font-weight:700;background:#14324A;color:#fff}
-#send{background:#F5B700;color:#14324A}
+body{margin:0;font:16px system-ui,sans-serif;background:#EEF2F5;color:#14324A;padding-bottom:88px}
+header{background:#14324A;color:#fff;padding:20px 16px;border-radius:0 0 20px 20px}header h1{margin:0;font-size:26px}header p{margin:4px 0 0;color:#F5B700}
+section{padding:16px}[hidden]{display:none}h2{font-size:20px;margin:0 0 12px}
+label{display:block;font-weight:700;margin:12px 0 6px}
+select,input,button{box-sizing:border-box;min-height:48px;border-radius:12px;border:1px solid #9AAAB8;padding:0 14px;font:inherit;background:#fff;color:#14324A}
+select,input,.wide{width:100%}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.grid button{min-height:64px;border:2px solid transparent;font-weight:700}
+.grid button[aria-pressed=true]{border-color:#14324A;background:#FFF3C4}
+.wide{margin-top:14px;border:0;font-weight:700;background:#14324A;color:#fff}.gold{background:#F5B700;color:#14324A}
+.card{background:#fff;border-radius:14px;padding:14px 16px;margin-bottom:10px;display:flex;justify-content:space-between;gap:12px}
+#result{display:block;margin-top:14px;border:2px solid}
+nav{position:fixed;bottom:0;left:0;right:0;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:10px;background:#fff}
+nav button{border:0;font-weight:700}nav button[aria-current=page]{background:#14324A;color:#fff}
 </style></head><body>
-<h1>Usta chaqirish</h1>
-<label for="service">Xizmat turi</label><select id="service"><option>Elektrik</option><option>Santexnik</option><option>Konditsioner ustasi</option><option>Qurilish / Ta'mirlash</option><option>Kunlik ishchilar</option></select>
+<header><h1>Usta Top</h1><p>Zarafshonda usta chaqirish oson</p></header>
+<section id="order"><h2>Qanday usta kerak?</h2><div class="grid" id="services"></div>
 <label for="region">Hudud</label><select id="region"><option>1–6-mikrorayonlar</option><option>7–14-mikrorayonlar</option><option>19-mikrorayon</option><option>Yangi Zarafshon</option><option>Zolotinka (Zalatenka)</option><option>Oazis dachalari</option><option>Muruntov</option></select>
-<button id="gps" type="button">Joylashuvimni qo‘shish</button>
+<button id="gps" type="button" class="wide">Joylashuvimni qo‘shish</button>
 <label for="phone">Telefon raqam</label><input id="phone" type="tel" placeholder="+998901234567">
-<button id="send" type="button">Buyurtma berish</button>
-<p id="msg" role="status"></p>
+<button id="send" type="button" class="wide gold">Buyurtma berish</button><p id="msg" role="status"></p></section>
+<section id="advice" hidden><h2>Remont maslahati</h2>
+<label for="work">Ish turi</label><select id="work"><option value="5,10,30">Suvli bo‘yoq / shpaklyovka</option><option value="5,10,30">Gips suvoq / kafel yelimi</option><option value="10,15,25">Gulqog‘oz</option><option value="15,18,28">Laminat</option></select>
+<label for="temp">Xona harorati, °C</label><input id="temp" type="number" inputmode="numeric">
+<button id="check" type="button" class="wide">Tekshirish</button><div id="result" class="card" role="status" hidden></div></section>
+<section id="prices" hidden><h2>Xizmat narxlari</h2>
+<div class="card"><span>Ko‘rik</span><b>30 000 so‘m</b></div><div class="card"><span>Elektrik</span><b>50 000 so‘mdan</b></div><div class="card"><span>Santexnik</span><b>60 000 so‘mdan</b></div><div class="card"><span>Konditsioner</span><b>100 000 so‘mdan</b></div><div class="card"><span>Kunlik ishchilar</span><b>Kelishilgan</b></div>
+<p>Aloqa: +998 99 462 20 21</p></section>
+<nav><button data-tab="order" aria-current="page">Buyurtma</button><button data-tab="advice">Maslahat</button><button data-tab="prices">Narxlar</button></nav>
 <script>
-const tg=window.Telegram.WebApp; tg.ready(); tg.expand();
-const $=id=>document.getElementById(id); let pos=null;
-$('gps').onclick=()=>{ if(!navigator.geolocation){$('msg').textContent='Joylashuv qo‘llab-quvvatlanmaydi, hududni tanlang.';return}
+const tg=window.Telegram&&window.Telegram.WebApp; if(tg){tg.ready();tg.expand()}
+const $=id=>document.getElementById(id); let pos=null, service='';
+['Elektrik','Santexnik','Konditsioner ustasi',"Qurilish / Ta'mirlash",'Kunlik ishchilar'].forEach(n=>{const b=document.createElement('button');b.type='button';b.textContent=n;b.setAttribute('aria-pressed','false');
+ b.onclick=()=>{service=n;[...$('services').children].forEach(x=>x.setAttribute('aria-pressed',x===b))};$('services').append(b)});
+function show(id){['order','advice','prices'].forEach(s=>$(s).hidden=s!==id);document.querySelectorAll('nav button').forEach(b=>b.dataset.tab===id?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));scrollTo(0,0)}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>show(b.dataset.tab));
+$('gps').onclick=()=>{if(!navigator.geolocation){$('msg').textContent='Joylashuv ishlamaydi, hududni tanlang.';return}
  $('msg').textContent='Aniqlanmoqda…';
  navigator.geolocation.getCurrentPosition(p=>{pos=p.coords;$('gps').textContent='Joylashuv qo‘shildi ✓';$('msg').textContent=''},
  ()=>{$('msg').textContent='Joylashuv olinmadi. Hudud bo‘yicha yuborishingiz mumkin.'},{enableHighAccuracy:true,timeout:15000})};
 $('send').onclick=()=>{const phone=$('phone').value.replace(/[\s()-]/g,'');
+ if(!service){$('msg').textContent='Avval xizmat turini tanlang.';return}
  if(!/^\+?\d{9,13}$/.test(phone)){$('msg').textContent='Telefon raqamni to‘g‘ri yozing.';return}
- tg.sendData(JSON.stringify({service:$('service').value,region:$('region').value,phone,lat:pos&&pos.latitude,lon:pos&&pos.longitude}))};
+ tg.sendData(JSON.stringify({service,region:$('region').value,phone,lat:pos&&pos.latitude,lon:pos&&pos.longitude}))};
+$('check').onclick=()=>{const raw=$('temp').value,t=Number(raw),[min,good,max]=$('work').value.split(',').map(Number),r=$('result');r.hidden=false;
+ let v;if(raw==='')v=['Haroratni kiriting','', '#9A5B00'];
+ else if(t<min)v=['Kutgan ma’qul','Xona bu ish uchun sovuq. Avval isiting va ish qurib bo‘lguncha issiq saqlang.','#B3261E'];
+ else if(t>max)v=['Kutgan ma’qul','Xona juda issiq. Salqinroq paytda qiling.','#B3261E'];
+ else if(t<good)v=['Ehtiyot bo‘ling','Qilsa bo‘ladi, lekin sekinroq quriydi. Yelvizakdan saqlang.','#9A5B00'];
+ else v=['Qilsa bo‘ladi','Harorat mos. Material qadog‘idagi talabni ham tekshiring.','#1B6E3C'];
+ r.style.borderColor=v[2];r.innerHTML='<b style="font-size:20px;color:'+v[2]+'">'+v[0]+'</b><p>'+v[1]+'</p><small>Bu taxminiy maslahat. Qadoqdagi ko‘rsatma ustun.</small>'};
 </script></body></html>
