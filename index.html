@@ -2,7 +2,7 @@
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
 body{margin:0;font:16px system-ui,sans-serif;background:#EEF2F5;color:#14324A;padding-bottom:88px}
-header{background:#14324A;color:#fff;padding:20px 16px;border-radius:0 0 20px 20px}header h1{margin:0;font-size:26px}header p{margin:4px 0 0;color:#F5B700}
+header{background:linear-gradient(#14324A,#27577A);color:#fff;padding:20px 16px 0;overflow:hidden;border-radius:0 0 20px 20px}header svg{width:calc(100% + 32px)!important;margin-left:-16px}header h1{margin:0;font-size:26px}header p{margin:4px 0 0;color:#F5B700}
 section{padding:16px}[hidden]{display:none}h2{font-size:20px;margin:0 0 12px}
 label{display:block;font-weight:700;margin:12px 0 6px}
 select,input,button{box-sizing:border-box;min-height:48px;border-radius:12px;border:1px solid #9AAAB8;padding:0 14px;font:inherit;background:#fff;color:#14324A}
@@ -11,12 +11,12 @@ select,input,.wide{width:100%}
 .grid button{min-height:64px;border:2px solid transparent;font-weight:700}
 .grid button[aria-pressed=true]{border-color:#14324A;background:#FFF3C4}
 .wide{margin-top:14px;border:0;font-weight:700;background:#14324A;color:#fff}.gold{background:#F5B700;color:#14324A}
-.card{background:#fff;border-radius:14px;padding:14px 16px;margin-bottom:10px;display:flex;justify-content:space-between;gap:12px}
+.card{box-shadow:0 2px 8px #14324a1a;background:#fff;border-radius:14px;padding:14px 16px;margin-bottom:10px;display:flex;justify-content:space-between;gap:12px}
 #result{display:block;margin-top:14px;border:2px solid}
 nav{position:fixed;bottom:0;left:0;right:0;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:10px;background:#fff}
 nav button{border:0;font-weight:700}nav button[aria-current=page]{background:#14324A;color:#fff}
 </style></head><body>
-<header><h1>Usta Top</h1><p>Zarafshonda usta chaqirish oson</p></header>
+<header><h1>Usta Top</h1><p>Zarafshonda usta chaqirish oson</p><svg viewBox="0 0 400 120" aria-hidden="true" style="display:block;width:100%;margin-top:8px"><circle cx="320" cy="34" r="20" fill="#F5B700"/><path d="M0 90 70 40 130 80 200 30 290 90 340 62 400 88V120H0Z" fill="#3D6A8A"/><path d="M0 100Q100 70 210 96T400 90V120H0Z" fill="#D9A35B"/><g fill="#fff"><path d="M40 100V76l22-16 22 16v24ZM96 100V82h34v18ZM250 100V70h30v30ZM286 100V84l16-12 16 12v16Z"/></g><g fill="#14324A"><path d="M56 100V84h12v16ZM102 87h8v7h-8ZM116 87h8v7h-8ZM257 77h6v7h-6ZM268 77h6v7h-6ZM298 100V89h8v11Z"/></g><path d="M0 100h400v20H0Z" fill="#C98E46"/></svg></header>
 <section id="order"><h2>Qanday usta kerak?</h2><div class="grid" id="services"></div>
 <label for="region">Hudud</label><select id="region"><option>1–6-mikrorayonlar</option><option>7–14-mikrorayonlar</option><option>19-mikrorayon</option><option>Yangi Zarafshon</option><option>Zolotinka (Zalatenka)</option><option>Oazis dachalari</option><option>Muruntov</option></select>
 <button id="gps" type="button" class="wide">Joylashuvimni qo‘shish</button>
@@ -27,13 +27,14 @@ nav button{border:0;font-weight:700}nav button[aria-current=page]{background:#14
 <label for="temp">Xona harorati, °C</label><input id="temp" type="number" inputmode="numeric">
 <button id="check" type="button" class="wide">Tekshirish</button><div id="result" class="card" role="status" hidden></div></section>
 <section id="prices" hidden><h2>Xizmat narxlari</h2>
-<div class="card"><span>Ko‘rik</span><b>30 000 so‘m</b></div><div class="card"><span>Elektrik</span><b>50 000 so‘mdan</b></div><div class="card"><span>Santexnik</span><b>60 000 so‘mdan</b></div><div class="card"><span>Konditsioner</span><b>100 000 so‘mdan</b></div><div class="card"><span>Kunlik ishchilar</span><b>Kelishilgan</b></div>
+<div class="card"><span>Ko‘rik</span><b>30 000 so‘m</b></div><div class="card"><span>Elektrik</span><b>50 000 so‘mdan</b></div><div class="card"><span>Santexnik</span><b>60 000 so‘mdan</b></div><div class="card"><span>Konditsioner</span><b>100 000 so‘mdan</b></div><div class="card"><span>Svarchik</span><b>Kelishilgan</b></div>
+<div class="card"><span>Kunlik ishchilar</span><b>Kelishilgan</b></div>
 <p>Aloqa: +998 99 462 20 21</p></section>
 <nav><button data-tab="order" aria-current="page">Buyurtma</button><button data-tab="advice">Maslahat</button><button data-tab="prices">Narxlar</button></nav>
 <script>
 const tg=window.Telegram&&window.Telegram.WebApp; if(tg){tg.ready();tg.expand()}
 const $=id=>document.getElementById(id); let pos=null, service='';
-['Elektrik','Santexnik','Konditsioner ustasi',"Qurilish / Ta'mirlash",'Kunlik ishchilar'].forEach(n=>{const b=document.createElement('button');b.type='button';b.textContent=n;b.setAttribute('aria-pressed','false');
+['Elektrik','Santexnik','Konditsioner ustasi',"Qurilish / Ta'mirlash",'Kunlik ishchilar','Svarchik'].forEach(n=>{const b=document.createElement('button');b.type='button';b.textContent={'Elektrik':'💡','Santexnik':'🚰','Konditsioner ustasi':'❄️',"Qurilish / Ta'mirlash":'🔨','Kunlik ishchilar':'👷','Svarchik':'🔥'}[n]+' '+n;b.setAttribute('aria-pressed','false');
  b.onclick=()=>{service=n;[...$('services').children].forEach(x=>x.setAttribute('aria-pressed',x===b))};$('services').append(b)});
 function show(id){['order','advice','prices'].forEach(s=>$(s).hidden=s!==id);document.querySelectorAll('nav button').forEach(b=>b.dataset.tab===id?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));scrollTo(0,0)}
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>show(b.dataset.tab));
