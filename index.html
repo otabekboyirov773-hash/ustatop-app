@@ -1,0 +1,27 @@
+<!doctype html><html lang="uz"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Usta Top</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+body{margin:0;padding:16px;font:16px system-ui,sans-serif;background:#EEF2F5;color:#14324A}
+label{display:block;font-weight:700;margin:12px 0 4px}
+select,input,button{box-sizing:border-box;width:100%;min-height:48px;border-radius:12px;border:1px solid #9AAAB8;padding:0 14px;font:inherit;background:#fff;color:#14324A}
+button{margin-top:14px;border:0;font-weight:700;background:#14324A;color:#fff}
+#send{background:#F5B700;color:#14324A}
+</style></head><body>
+<h1>Usta chaqirish</h1>
+<label for="service">Xizmat turi</label><select id="service"><option>Elektrik</option><option>Santexnik</option><option>Konditsioner ustasi</option><option>Qurilish / Ta'mirlash</option><option>Kunlik ishchilar</option></select>
+<label for="region">Hudud</label><select id="region"><option>1–6-mikrorayonlar</option><option>7–14-mikrorayonlar</option><option>19-mikrorayon</option><option>Yangi Zarafshon</option><option>Zolotinka (Zalatenka)</option><option>Oazis dachalari</option><option>Muruntov</option></select>
+<button id="gps" type="button">Joylashuvimni qo‘shish</button>
+<label for="phone">Telefon raqam</label><input id="phone" type="tel" placeholder="+998901234567">
+<button id="send" type="button">Buyurtma berish</button>
+<p id="msg" role="status"></p>
+<script>
+const tg=window.Telegram.WebApp; tg.ready(); tg.expand();
+const $=id=>document.getElementById(id); let pos=null;
+$('gps').onclick=()=>{ if(!navigator.geolocation){$('msg').textContent='Joylashuv qo‘llab-quvvatlanmaydi, hududni tanlang.';return}
+ $('msg').textContent='Aniqlanmoqda…';
+ navigator.geolocation.getCurrentPosition(p=>{pos=p.coords;$('gps').textContent='Joylashuv qo‘shildi ✓';$('msg').textContent=''},
+ ()=>{$('msg').textContent='Joylashuv olinmadi. Hudud bo‘yicha yuborishingiz mumkin.'},{enableHighAccuracy:true,timeout:15000})};
+$('send').onclick=()=>{const phone=$('phone').value.replace(/[\s()-]/g,'');
+ if(!/^\+?\d{9,13}$/.test(phone)){$('msg').textContent='Telefon raqamni to‘g‘ri yozing.';return}
+ tg.sendData(JSON.stringify({service:$('service').value,region:$('region').value,phone,lat:pos&&pos.latitude,lon:pos&&pos.longitude}))};
+</script></body></html>
