@@ -17,7 +17,8 @@ nav{position:fixed;bottom:0;left:0;right:0;display:grid;grid-template-columns:re
 nav button{border:0;font-weight:700}nav button[aria-current=page]{background:#14324A;color:#fff}
 </style></head><body>
 <header><h1>Usta Top</h1><p>Zarafshonda usta chaqirish oson</p><svg viewBox="0 0 400 120" aria-hidden="true" style="display:block;width:100%;margin-top:8px"><circle cx="320" cy="34" r="20" fill="#F5B700"/><path d="M0 90 70 40 130 80 200 30 290 90 340 62 400 88V120H0Z" fill="#3D6A8A"/><path d="M0 100Q100 70 210 96T400 90V120H0Z" fill="#D9A35B"/><g fill="#fff"><path d="M40 100V76l22-16 22 16v24ZM96 100V82h34v18ZM250 100V70h30v30ZM286 100V84l16-12 16 12v16Z"/></g><g fill="#14324A"><path d="M56 100V84h12v16ZM102 87h8v7h-8ZM116 87h8v7h-8ZM257 77h6v7h-6ZM268 77h6v7h-6ZM298 100V89h8v11Z"/></g><path d="M0 100h400v20H0Z" fill="#C98E46"/></svg></header>
-<section id="order"><h2>Qanday usta kerak?</h2><div class="grid" id="services"></div>
+<section id="order"><button id="sos" type="button" class="wide" style="background:#B3261E;margin:0 0 14px" aria-pressed="false">🆘 Shoshilinch chaqiruv 24/7</button>
+<div id="sosinfo" class="card" style="display:block" hidden><b>Qo‘ng‘iroq eng tez yo‘l:</b> <a href="tel:+998994622021">+998 99 462 20 21</a><p>Yong‘in 101, gaz hidi 104, tez yordam 103.</p></div><h2>Qanday usta kerak?</h2><div class="grid" id="services"></div>
 <label for="region">Hudud</label><select id="region"><option>1–6-mikrorayonlar</option><option>7–14-mikrorayonlar</option><option>19-mikrorayon</option><option>Yangi Zarafshon</option><option>Zolotinka (Zalatenka)</option><option>Oazis dachalari</option><option>Muruntov</option></select>
 <button id="gps" type="button" class="wide">Joylashuvimni qo‘shish</button>
 <label for="phone">Telefon raqam</label><input id="phone" type="tel" placeholder="+998901234567">
@@ -42,10 +43,12 @@ $('gps').onclick=()=>{if(!navigator.geolocation){$('msg').textContent='Joylashuv
  $('msg').textContent='Aniqlanmoqda…';
  navigator.geolocation.getCurrentPosition(p=>{pos=p.coords;$('gps').textContent='Joylashuv qo‘shildi ✓';$('msg').textContent=''},
  ()=>{$('msg').textContent='Joylashuv olinmadi. Hudud bo‘yicha yuborishingiz mumkin.'},{enableHighAccuracy:true,timeout:15000})};
+let urgent=false;
+$('sos').onclick=()=>{urgent=!urgent;$('sos').setAttribute('aria-pressed',urgent);$('sos').textContent=urgent?'🆘 Shoshilinch tanlandi ✓':'🆘 Shoshilinch chaqiruv 24/7';$('sosinfo').hidden=!urgent};
 $('send').onclick=()=>{const phone=$('phone').value.replace(/[\s()-]/g,'');
  if(!service){$('msg').textContent='Avval xizmat turini tanlang.';return}
  if(!/^\+?\d{9,13}$/.test(phone)){$('msg').textContent='Telefon raqamni to‘g‘ri yozing.';return}
- tg.sendData(JSON.stringify({service,region:$('region').value,phone,lat:pos&&pos.latitude,lon:pos&&pos.longitude}))};
+ tg.sendData(JSON.stringify({service:urgent?'🆘 SHOSHILINCH '+service:service,region:$('region').value,phone,lat:pos&&pos.latitude,lon:pos&&pos.longitude}))};
 $('check').onclick=()=>{const raw=$('temp').value,t=Number(raw),[min,good,max]=$('work').value.split(',').map(Number),r=$('result');r.hidden=false;
  let v;if(raw==='')v=['Haroratni kiriting','', '#9A5B00'];
  else if(t<min)v=['Kutgan ma’qul','Xona bu ish uchun sovuq. Avval isiting va ish qurib bo‘lguncha issiq saqlang.','#B3261E'];
