@@ -118,4 +118,7 @@ function tr(){const d=lang==='ru'?RU:UZ,w=document.createTreeWalker(document.bod
  [...box.children].forEach(x=>x.setAttribute('aria-pressed',x.dataset.l===lang))}
 const mo=new MutationObserver(()=>{mo.disconnect();tr();watch()}),watch=()=>mo.observe(document.body,{childList:true,subtree:true,characterData:true});
 [...box.children].forEach(x=>x.onclick=()=>{lang=x.dataset.l;mo.disconnect();tr();watch()});tr();watch()})();
-</script></body></html>
+</script><style>#ny{margin:0 16px 0;padding:14px;border-radius:16px;text-align:center;font-weight:800;background:linear-gradient(90deg,#7F1D1D,#14532D);color:#fff;margin-top:12px}.snow{position:fixed;top:-20px;pointer-events:none;z-index:9;color:#fff;animation:fall linear infinite}@keyframes fall{to{transform:translateY(110vh) rotate(360deg)}}@media(prefers-reduced-motion:reduce){.snow{display:none}}</style>
+<script>(()=>{if(new Date()>new Date(2027,0,15))return;const d=document.createElement('div');d.id='ny';const t=()=>{const ru=document.querySelector('#lang [aria-pressed=true]')?.dataset.l==='ru';d.textContent=ru?'🎄 С Новым 2027 годом!':'🎄 Yangi 2027-yil muborak!'};document.querySelector('header').after(d);t();document.querySelector('#lang').addEventListener('click',t);
+for(let i=0;i<18;i++){const s=document.createElement('span');s.className='snow';s.textContent='❄';s.style.cssText=`left:${Math.random()*96}%;font-size:${8+Math.random()*12}px;opacity:.7;animation-duration:${6+Math.random()*7}s;animation-delay:-${Math.random()*10}s`;document.body.append(s)}})();</script>
+</body></html>
